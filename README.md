@@ -1,6 +1,7 @@
 # P05 — Research Paper Discovery Assistant
 
 **Course:** Conversational AI (`S1-26_AIMLCZG521`) — Assignment 1 (Phase I)  
+**Group:** `Group 74`  
 **Allotted Project:** `P05` (`((5079 + 5039 + 5067 + 5919) mod 50) + 1 = 5`)
 
 ---
@@ -63,10 +64,10 @@ copy .env.example .env
 # Run Rajat's Orchestrator & Grounded RAG unit/integration tests
 python -m unittest discover -s tests -v
 
-# Run full test suite (after Members 3 & 4 add retrieval and E2E tests)
+# Run full test suite (after Lakshay & Nashrah add retrieval and E2E tests)
 python -m unittest discover -s tests -v
 
-# Launch the Streamlit UI (once Member 4 implements app.py)
+# Launch the Streamlit UI (once Nashrah implements app.py)
 streamlit run app.py
 ```
 
@@ -92,8 +93,8 @@ streamlit run app.py
 
 - **Implemented (`tests/test_orchestrator_rag.py`):** 7 unit/integration tests covering `UC1` (single-paper grounded citations), `UC2` (multi-turn follow-up coreference rewrite), `UC3`/`UC4` (cross-paper synthesis & verbatim quotes), regex stripping of hallucinated citations, `NEG-1` (low-similarity abstention), and `NEG-2` (empty input & missing-index error handling).
 - **To be added by team members:**
-  - `tests/test_retrieval.py` (Member 3 — FAISS indexing & `UC3`/`UC4` retrieval verification)
-  - `tests/test_e2e_negative.py` (Member 4 — `UC5` & full E2E/negative suite)
+  - `tests/test_retrieval.py` (Lakshay Chaudhary — FAISS indexing & `UC3`/`UC4` retrieval verification)
+  - `tests/test_e2e_negative.py` (Nashrah Naseem — `UC5` & full E2E/negative suite)
 
 ---
 
@@ -112,9 +113,9 @@ All shared data contracts (`ChunkRecord`, `RetrievedChunk`, `TurnRecord`, `RAGRe
 | Member | BITS ID | Owned Component | Owned Files |
 | :--- | :--- | :--- | :--- |
 | **Rajat Ravindra Koorse** (Coordinator) | `2025AB05079` | Orchestrator (`L1–L3`) & Grounded RAG (`L7–L8`) | `src/schemas.py`, `src/prompts.py`, `src/rag_generator.py`, `src/orchestrator.py`, `tests/test_orchestrator_rag.py`, `docs/` |
-| **Member 2** | `2025AB05039` | PDF Ingestion & Chunking (`L6 Prep`) | `src/ingestion.py`, `data/corpus/` |
-| **Member 3** | `2025AB05067` | Embeddings & FAISS Retriever (`L6`) | `src/retriever.py`, `tests/test_retrieval.py` |
-| **Member 4** | `2025AA05919` | Streamlit UI, Session State & E2E/Negative Tests | `app.py`, `src/session_state.py`, `tests/test_e2e_negative.py`, `evidence/` |
+| **Karthikaa K** | `2025AB05039` | PDF Ingestion & Chunking (`L6 Prep`) | `src/ingestion.py`, `data/corpus/` |
+| **Lakshay Chaudhary** | `2025AB05067` | Embeddings & FAISS Retriever (`L6`) | `src/retriever.py`, `tests/test_retrieval.py` |
+| **Nashrah Naseem** | `2025AA05919` | Streamlit UI, Session State & E2E/Negative Tests | `app.py`, `src/session_state.py`, `tests/test_e2e_negative.py`, `evidence/` |
 
 ### Git Workflow
 - Each member creates a feature branch, commits **only their own files from their own GitHub account**, opens a Pull Request into `main`, and completes at least one cross-module peer PR review.
