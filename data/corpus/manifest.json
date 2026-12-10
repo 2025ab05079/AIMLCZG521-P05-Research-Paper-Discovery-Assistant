@@ -1,0 +1,112 @@
+[
+  {
+    "doc_id": "Paper01",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "attribution": "Lewis et al. (2020)",
+    "filename": "Paper01.pdf",
+    "url": "https://arxiv.org/pdf/2005.11401v4",
+    "license": "arXiv nonexclusive distribution (local download only)",
+    "license_url": "https://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233"
+  },
+  {
+    "doc_id": "Paper02",
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "attribution": "Karpukhin et al. (2020)",
+    "filename": "Paper02.pdf",
+    "url": "https://aclanthology.org/2020.emnlp-main.550.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "2abfc7991519be2b8ce30215905516fdb593218b7bf59e50ece0d8a088a7c4d5"
+  },
+  {
+    "doc_id": "Paper03",
+    "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+    "attribution": "Reimers and Gurevych (2019)",
+    "filename": "Paper03.pdf",
+    "url": "https://aclanthology.org/D19-1410.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "e2703128039850ba7e098bfc6c7d9f3f3e75e6318815c5dd90af71085b1d384e"
+  },
+  {
+    "doc_id": "Paper04",
+    "title": "Active Retrieval Augmented Generation",
+    "attribution": "Jiang et al. (2023)",
+    "filename": "Paper04.pdf",
+    "url": "https://aclanthology.org/2023.emnlp-main.495.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "5536c9136a510c9430a02a3424963ef7e3c2338e8e421ff51c98e7db3480d34c"
+  },
+  {
+    "doc_id": "Paper05",
+    "title": "RetrievalQA: Assessing Adaptive Retrieval-Augmented Generation for Short-form Open-Domain Question Answering",
+    "attribution": "Zhang et al. (2024)",
+    "filename": "Paper05.pdf",
+    "url": "https://aclanthology.org/2024.findings-acl.415.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "87cf213662669f6d1c549765577bd474e231fbbb3d356853f8ce662f451667aa"
+  },
+  {
+    "doc_id": "Paper06",
+    "title": "Searching for Best Practices in Retrieval-Augmented Generation",
+    "attribution": "Wang et al. (2024)",
+    "filename": "Paper06.pdf",
+    "url": "https://aclanthology.org/2024.emnlp-main.981.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "045d0bf2712448fcadd850760be8eb92c2576b68643a01f52704d15e13e8456e"
+  },
+  {
+    "doc_id": "Paper07",
+    "title": "R2AG: Incorporating Retrieval Information into Retrieval Augmented Generation",
+    "attribution": "Ye et al. (2024)",
+    "filename": "Paper07.pdf",
+    "url": "https://aclanthology.org/2024.findings-emnlp.678.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "0f2ced06ab633f7dc9fe49a2e4584360dc48605b4ec79f272b4e5555ea20afaf"
+  },
+  {
+    "doc_id": "Paper08",
+    "title": "REAR: A Relevance-Aware Retrieval-Augmented Framework for Open-Domain Question Answering",
+    "attribution": "Wang et al. (2024)",
+    "filename": "Paper08.pdf",
+    "url": "https://aclanthology.org/2024.emnlp-main.321.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "bdbc4967483f903a35ad320947d72a38be13d39dbe6998025965bc9fa19e64dd"
+  },
+  {
+    "doc_id": "Paper09",
+    "title": "Dense Passage Retrieval: Is it Retrieving?",
+    "attribution": "Reichman and Heck (2024)",
+    "filename": "Paper09.pdf",
+    "url": "https://aclanthology.org/2024.findings-emnlp.791.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "e32a5d851a956defca6b6bfe437085f13d5743f55274564f5931818c926676cb"
+  },
+  {
+    "doc_id": "Paper10",
+    "title": "QPaug: Question and Passage Augmentation for Open-Domain Question Answering of LLMs",
+    "attribution": "Minsang Kim, Cheoneum Park, Seungjun Baek (2024)",
+    "filename": "Paper10.pdf",
+    "url": "https://aclanthology.org/2024.findings-emnlp.527.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "82e33443705c845c513c99ee0836526acf15d37bb3990ca209616a080cbe03ea"
+  },
+  {
+    "doc_id": "Paper11",
+    "title": "From RAG to RICHES: Retrieval Interlaced with Sequence Generation",
+    "attribution": "Palak Jain, Livio Baldini Soares, Tom Kwiatkowski (2024)",
+    "filename": "Paper11.pdf",
+    "url": "https://aclanthology.org/2024.emnlp-main.502.pdf",
+    "license": "CC BY 4.0 (ACL Anthology)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "c63a273f4539fd4ec3b76eb12dd01bad8d44b57040989b3aa19a39a2dcb0be58"
+  }
+]
