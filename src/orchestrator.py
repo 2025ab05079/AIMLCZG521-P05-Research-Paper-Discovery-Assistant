@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
-import os
 import re
 from typing import List, Optional, Tuple
 
 from src.prompts import build_query_rewrite_messages
 from src.rag_generator import GroundedRAGGenerator
-from src.schemas import RAGResponse, RetrievedChunk, RetrieverProtocol, TurnRecord
+from src.schemas import (
+    RAGResponse,
+    RetrievedChunk,
+    RetrieverProtocol,
+    TurnRecord,
+    get_env_int,
+    load_project_env,
+)
 
 _COREFERENCE_PATTERN = re.compile(
     r"\b(it|its|they|their|them|those|these|that\s+(?:paper|method|model|approach|study|benchmark|baseline)|"
@@ -33,11 +39,12 @@ class ConversationOrchestrator:
         max_history_turns: Optional[int] = None,
         max_query_chars: int = 2000,
     ) -> None:
+        load_project_env()
         self.retriever = retriever
         self.rag_generator = rag_generator or GroundedRAGGenerator()
-        self.top_k = int(top_k if top_k is not None else os.getenv("TOP_K", "4"))
+        self.top_k = int(top_k if top_k is not None else get_env_int("TOP_K", 4))
         self.max_history_turns = int(
-            max_history_turns if max_history_turns is not None else os.getenv("MAX_HISTORY_TURNS", "6")
+            max_history_turns if max_history_turns is not None else get_env_int("MAX_HISTORY_TURNS", 6)
         )
         self.max_query_chars = max_query_chars
         self.history: List[TurnRecord] = []
