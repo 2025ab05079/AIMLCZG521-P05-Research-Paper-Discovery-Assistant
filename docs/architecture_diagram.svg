@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="540" viewBox="0 0 980 540" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="540" fill="#f8fafc" rx="12"/>
+  <text x="490" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">P05: Research Paper Discovery Assistant — Overall System Architecture (D2)</text>
+
+  <!-- Offline Indexing Tier -->
+  <rect x="30" y="64" width="920" height="130" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="50" y="88" font-size="13" font-weight="700" fill="#3730a3">OFFLINE INGESTION &amp; INDEXING PIPELINE (L6 Prep &amp; L6)</text>
+
+  <rect x="50" y="106" width="210" height="70" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="155" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">data/corpus/ (10–15 PDFs)</text>
+  <text x="155" y="150" text-anchor="middle" font-size="11" fill="#475569">Open-access arXiv Papers</text>
+  <text x="155" y="166" text-anchor="middle" font-size="10" fill="#6366f1">Member 2 (2025AB05039)</text>
+
+  <line x1="260" y1="141" x2="310" y2="141" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="315" y="106" width="270" height="70" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="450" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">PyMuPDF Ingestion &amp; Chunker</text>
+  <text x="450" y="146" text-anchor="middle" font-size="11" fill="#475569">src/ingestion.py (500 chars, 80 overlap)</text>
+  <text x="450" y="164" text-anchor="middle" font-size="10" fill="#6366f1">DocID, Title, Page, ChunkID | Member 2</text>
+
+  <line x1="585" y1="141" x2="635" y2="141" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="640" y="106" width="290" height="70" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="785" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Embeddings + FAISS IndexFlatIP</text>
+  <text x="785" y="146" text-anchor="middle" font-size="11" fill="#475569">all-MiniLM-L6-v2 + Metadata JSON</text>
+  <text x="785" y="164" text-anchor="middle" font-size="10" fill="#0284c7">src/retriever.py | Member 3 (2025AB05067)</text>
+
+  <!-- Online Conversational Tier -->
+  <rect x="30" y="220" width="920" height="290" rx="10" fill="#f0fdf4" stroke="#34d399" stroke-width="1.5"/>
+  <text x="50" y="244" font-size="13" font-weight="700" fill="#065f46">ONLINE CONVERSATIONAL RAG RUNTIME (L1–L3, L6, L7–L8)</text>
+
+  <!-- User & Streamlit UI -->
+  <rect x="50" y="270" width="195" height="95" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+  <text x="147" y="294" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Streamlit Chat UI</text>
+  <text x="147" y="313" text-anchor="middle" font-size="11" fill="#475569">app.py &amp; session_state.py</text>
+  <text x="147" y="330" text-anchor="middle" font-size="11" fill="#475569">Answer + Source Cards</text>
+  <text x="147" y="350" text-anchor="middle" font-size="10" fill="#059669">Member 4 (2025AA05919)</text>
+
+  <line x1="245" y1="317" x2="295" y2="317" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Orchestrator -->
+  <rect x="300" y="262" width="275" height="112" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="437" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">ConversationOrchestrator</text>
+  <text x="437" y="305" text-anchor="middle" font-size="11" fill="#475569">src/orchestrator.py (L1–L3)</text>
+  <text x="437" y="323" text-anchor="middle" font-size="11" fill="#475569">• Input Guardrails (validate_input)</text>
+  <text x="437" y="340" text-anchor="middle" font-size="11" fill="#475569">• Coreference Query Rewriting</text>
+  <text x="437" y="360" text-anchor="middle" font-size="10" fill="#0f766e">Rajat Koorse (2025AB05079)</text>
+
+  <!-- History State Box -->
+  <rect x="315" y="406" width="245" height="78" rx="8" fill="#ecfeff" stroke="#06b6d4" stroke-width="1.5"/>
+  <text x="437" y="429" text-anchor="middle" font-size="13" font-weight="700" fill="#164e63">Multi-Turn History State</text>
+  <text x="437" y="448" text-anchor="middle" font-size="11" fill="#155e75">TurnRecord[] (User &amp; Assistant Turns)</text>
+  <text x="437" y="466" text-anchor="middle" font-size="10" fill="#0e7490">Read on rewrite | Written post-turn</text>
+
+  <line x1="437" y1="374" x2="437" y2="404" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" marker-start="url(#arrow-dashed)"/>
+
+  <!-- Query to Retriever -->
+  <line x1="575" y1="295" x2="635" y2="295" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="785" y1="176" x2="785" y2="257" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Semantic Retrieval Box -->
+  <rect x="640" y="262" width="290" height="86" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="785" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">SemanticPaperRetriever (L6)</text>
+  <text x="785" y="305" text-anchor="middle" font-size="11" fill="#475569">Top-k Cosine Similarity Search (k=4)</text>
+  <text x="785" y="324" text-anchor="middle" font-size="10" fill="#0284c7">src/retriever.py | Member 3</text>
+
+  <line x1="785" y1="348" x2="785" y2="386" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Grounded RAG Engine -->
+  <rect x="615" y="390" width="315" height="104" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="772" y="413" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">GroundedRAGGenerator (L7–L8)</text>
+  <text x="772" y="432" text-anchor="middle" font-size="11" fill="#475569">• Threshold Filter (score &gt;= 0.25) / Abstain</text>
+  <text x="772" y="449" text-anchor="middle" font-size="11" fill="#475569">• OpenAI-Compat LLM / Extractive Fallback</text>
+  <text x="772" y="466" text-anchor="middle" font-size="11" fill="#475569">• Citation Regex Validator [DocID, Page, Chunk]</text>
+  <text x="772" y="484" text-anchor="middle" font-size="10" fill="#0f766e">src/rag_generator.py &amp; prompts.py | Rajat</text>
+
+  <!-- Return arrow RAG -> Orchestrator -->
+  <line x1="615" y1="442" x2="575" y2="345" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+</svg>

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Testing & Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Vector Index Artifacts (generated from data/corpus/)
+data/index/
+*.faiss
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

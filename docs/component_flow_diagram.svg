@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="500" viewBox="0 0 980 500" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="state-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="500" fill="#f8fafc" rx="12"/>
+  <text x="490" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Component-Level Execution Flow &amp; State Read/Write Lifecycle (D2)</text>
+
+  <!-- Step 1: User Input -->
+  <rect x="30" y="85" width="145" height="90" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="1.8"/>
+  <text x="102" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">1. User Input</text>
+  <text x="102" y="130" text-anchor="middle" font-size="11" fill="#475569">Streamlit UI (app.py)</text>
+  <text x="102" y="148" text-anchor="middle" font-size="10" fill="#059669">Reads UI chat history</text>
+
+  <line x1="175" y1="130" x2="210" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: Orchestrator -->
+  <rect x="215" y="70" width="205" height="120" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="317" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">2. Orchestrator (L1–L3)</text>
+  <text x="317" y="114" text-anchor="middle" font-size="11" fill="#334155">validate_input() Guardrail</text>
+  <text x="317" y="132" text-anchor="middle" font-size="11" fill="#334155">contextualize_query()</text>
+  <text x="317" y="150" text-anchor="middle" font-size="10" fill="#b45309" font-weight="700">[READS State for Coreference]</text>
+  <text x="317" y="170" text-anchor="middle" font-size="10" fill="#64748b">Invalid input -&gt; Early Return</text>
+
+  <line x1="420" y1="130" x2="455" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: Semantic Retrieval -->
+  <rect x="460" y="70" width="215" height="120" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <text x="567" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">3. L6 Retriever</text>
+  <text x="567" y="114" text-anchor="middle" font-size="11" fill="#334155">Encode Rewritten Query</text>
+  <text x="567" y="132" text-anchor="middle" font-size="11" fill="#334155">FAISS IndexFlatIP Top-k=4</text>
+  <text x="567" y="150" text-anchor="middle" font-size="11" fill="#334155">Attach DocID/Page/Chunk/Score</text>
+  <text x="567" y="170" text-anchor="middle" font-size="10" fill="#64748b">Missing Index -&gt; Safe Error</text>
+
+  <line x1="675" y1="130" x2="710" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 4: Grounded RAG & Validation -->
+  <rect x="715" y="70" width="235" height="120" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="832" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">4. L7–L8 RAG &amp; Validation</text>
+  <text x="832" y="114" text-anchor="middle" font-size="11" fill="#334155">Filter score &gt;= 0.25 (else Abstain)</text>
+  <text x="832" y="132" text-anchor="middle" font-size="11" fill="#334155">LLM / Extractive Synthesis</text>
+  <text x="832" y="150" text-anchor="middle" font-size="11" fill="#334155">validate_citations() Regex Check</text>
+  <text x="832" y="170" text-anchor="middle" font-size="10" fill="#5b21b6">Returns Verified Citations</text>
+
+  <!-- Conversation State Store -->
+  <rect x="255" y="275" width="465" height="92" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="487" y="302" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">Conversation State Store (Orchestrator.history + st.session_state)</text>
+  <text x="487" y="324" text-anchor="middle" font-size="12" fill="#78350f">• READ by Orchestrator.contextualize_query() before retrieval (resolves "they", "that paper")</text>
+  <text x="487" y="345" text-anchor="middle" font-size="12" fill="#78350f">• WRITTEN by Orchestrator._append_turn() after RAG validation completes</text>
+
+  <!-- State Read Arrow -->
+  <line x1="330" y1="275" x2="330" y2="194" stroke="#b45309" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#state-arrow)"/>
+  <text x="275" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">STATE READ</text>
+
+  <!-- State Write Arrow -->
+  <path d="M 832 190 L 832 321 L 724 321" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#state-arrow)"/>
+  <text x="790" y="255" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">STATE WRITE</text>
+
+  <!-- Step 5: Validated Output -->
+  <rect x="255" y="405" width="465" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="487" y="429" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">5. Validated Output -&gt; RAGResponse -&gt; Streamlit UI</text>
+  <text x="487" y="449" text-anchor="middle" font-size="11" fill="#047857">Displays grounded answer, [DocID, Page X, Chunk Y] badges, &amp; expandable source chunks</text>
+  <text x="487" y="466" text-anchor="middle" font-size="10" fill="#065f46">(or safe refusal / input validation message if abstained)</text>
+
+  <line x1="487" y1="367" x2="487" y2="402" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>
