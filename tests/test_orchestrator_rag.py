@@ -5,10 +5,12 @@ Owned by Rajat Ravindra Koorse (2025AB05079).
 
 from __future__ import annotations
 
+import os
 import sys
 import unittest
 from pathlib import Path
 from typing import List
+from unittest.mock import patch
 
 # Ensure repo root is importable regardless of working directory or test runner invocation
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -219,6 +221,35 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
         self.assertTrue(missing_resp.abstained)
         self.assertEqual(missing_resp.error, "INDEX_NOT_FOUND")
         self.assertIn("index could not be found", missing_resp.answer.lower())
+
+    def test_blank_env_vars_use_safe_defaults(self) -> None:
+        with patch.dict(
+            os.environ,
+            {
+                "SIMILARITY_THRESHOLD": "   ",
+                "TOP_K": "",
+                "MAX_HISTORY_TURNS": "  ",
+                "LLM_BASE_URL": "",
+                "LLM_MODEL": "",
+            },
+            clear=False,
+        ):
+            orchestrator = ConversationOrchestrator(retriever=MockPaperRetriever())
+            self.assertEqual(orchestrator.top_k, 4)
+            self.assertEqual(orchestrator.max_history_turns, 6)
+            self.assertEqual(orchestrator.rag_generator.similarity_threshold, 0.25)
+            self.assertEqual(orchestrator.rag_generator.base_url, "https://api.openai.com/v1")
+            self.assertEqual(orchestrator.rag_generator.model, "gpt-4o-mini")
+
+    def test_history_window_bounded_to_max_turns(self) -> None:
+        orchestrator = ConversationOrchestrator(
+            retriever=MockPaperRetriever(),
+            max_history_turns=2,
+        )
+        for idx in range(4):
+            orchestrator.handle_turn(f"Question {idx} about Paper01")
+        self.assertEqual(len(orchestrator.history), 4)
+        self.assertEqual(orchestrator.history[0].content, "Question 2 about Paper01")
 
 
 if __name__ == "__main__":

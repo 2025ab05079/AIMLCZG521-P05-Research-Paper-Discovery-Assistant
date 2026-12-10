@@ -10,7 +10,7 @@ import urllib.request
 from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from src.prompts import build_grounded_rag_messages, format_citation_tag
-from src.schemas import RetrievedChunk
+from src.schemas import RetrievedChunk, get_env_float, get_env_str, load_project_env
 
 CITATION_PATTERN = re.compile(r"\[([A-Za-z0-9_.-]+),\s*Page\s*(\d+),\s*Chunk\s*(\d+)\]")
 
@@ -36,23 +36,24 @@ class GroundedRAGGenerator:
 
     def __init__(
         self,
-        similarity_threshold: float = 0.25,
+        similarity_threshold: Optional[float] = None,
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
         model: Optional[str] = None,
         llm_callable: Optional[LLMCallable] = None,
         timeout_seconds: float = 20.0,
     ) -> None:
+        load_project_env()
         self.similarity_threshold = float(
             similarity_threshold
             if similarity_threshold is not None
-            else os.getenv("SIMILARITY_THRESHOLD", "0.25")
+            else get_env_float("SIMILARITY_THRESHOLD", 0.25)
         )
         self.api_key = (api_key if api_key is not None else os.getenv("LLM_API_KEY", "")).strip()
         self.base_url = (
-            base_url if base_url is not None else os.getenv("LLM_BASE_URL", "https://api.openai.com/v1")
+            base_url if base_url is not None else get_env_str("LLM_BASE_URL", "https://api.openai.com/v1")
         ).strip()
-        self.model = (model if model is not None else os.getenv("LLM_MODEL", "gpt-4o-mini")).strip()
+        self.model = (model if model is not None else get_env_str("LLM_MODEL", "gpt-4o-mini")).strip()
         self.llm_callable = llm_callable
         self.timeout_seconds = timeout_seconds
 

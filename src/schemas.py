@@ -1,9 +1,42 @@
-"""Shared data contracts and module interfaces for P05 (All-Team Contract)."""
+"""Shared data contracts, config helpers, and module interfaces for P05 (All-Team Contract)."""
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from typing import List, Optional, Protocol, TypedDict, runtime_checkable
+
+
+def load_project_env() -> None:
+    """Load variables from .env if python-dotenv is installed."""
+    try:
+        from dotenv import load_dotenv  # type: ignore
+
+        load_dotenv()
+    except ImportError:
+        pass
+
+
+def get_env_str(name: str, default: str) -> str:
+    """Read an environment string, returning default if unset or blank."""
+    value = os.getenv(name)
+    return value.strip() if value is not None and value.strip() else default
+
+
+def get_env_int(name: str, default: int) -> int:
+    """Read an integer environment variable with safe fallback for blank values."""
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    return int(raw.strip())
+
+
+def get_env_float(name: str, default: float) -> float:
+    """Read a float environment variable with safe fallback for blank values."""
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    return float(raw.strip())
 
 
 class ChunkRecord(TypedDict):
