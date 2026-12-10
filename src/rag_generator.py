@@ -7,7 +7,7 @@ import os
 import re
 import urllib.error
 import urllib.request
-from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from src.prompts import build_grounded_rag_messages, format_citation_tag
 from src.schemas import RetrievedChunk, get_env_float, get_env_str, load_project_env
@@ -40,6 +40,7 @@ class GroundedRAGGenerator:
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
         model: Optional[str] = None,
+        provider: Optional[str] = None,
         llm_callable: Optional[LLMCallable] = None,
         timeout_seconds: float = 20.0,
     ) -> None:
@@ -54,8 +55,21 @@ class GroundedRAGGenerator:
             base_url if base_url is not None else get_env_str("LLM_BASE_URL", "https://api.openai.com/v1")
         ).strip()
         self.model = (model if model is not None else get_env_str("LLM_MODEL", "gpt-4o-mini")).strip()
+        self.provider = (provider if provider is not None else get_env_str("LLM_PROVIDER", "auto")).lower()
         self.llm_callable = llm_callable
         self.timeout_seconds = timeout_seconds
+
+    @property
+    def resolved_provider(self) -> str:
+        """Determine whether to use native Gemini REST or OpenAI-compatible chat API."""
+        if self.provider in {"gemini", "openai"}:
+            return self.provider
+        if (
+            "generativelanguage.googleapis.com" in self.base_url.lower()
+            or self.model.lower().startswith("gemini")
+        ):
+            return "gemini"
+        return "openai"
 
     @property
     def llm_enabled(self) -> bool:
@@ -108,14 +122,53 @@ class GroundedRAGGenerator:
         cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
         return cleaned, valid_citations, invalid_citations
 
-    def call_llm(self, messages: List[Dict[str, str]]) -> str:
-        """Invoke an injected LLM callable or OpenAI-compatible chat completions API."""
-        if self.llm_callable is not None:
-            return self.llm_callable(messages).strip()
+    def _post_json(self, url: str, payload: Dict[str, Any], headers: Dict[str, str]) -> Dict[str, Any]:
+        """POST JSON payload and return parsed JSON response."""
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", **headers},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
+                return dict(json.loads(resp.read().decode("utf-8")))
+        except (urllib.error.URLError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"LLM HTTP request failed: {exc}") from exc
 
-        if not self.api_key:
-            raise RuntimeError("No LLM API key configured.")
+    def _call_gemini(self, messages: List[Dict[str, str]]) -> str:
+        """Invoke Google Gemini generateContent REST API using X-goog-api-key."""
+        system_parts = [m["content"] for m in messages if m.get("role") == "system" and m.get("content")]
+        contents = [
+            {
+                "role": "model" if m.get("role") == "assistant" else "user",
+                "parts": [{"text": m["content"]}],
+            }
+            for m in messages
+            if m.get("role") != "system"
+        ]
 
+        base = self.base_url.rstrip("/")
+        if "generativelanguage.googleapis.com" not in base.lower():
+            base = "https://generativelanguage.googleapis.com/v1beta"
+        url = base if base.endswith(":generateContent") else f"{base}/models/{self.model}:generateContent"
+
+        payload: Dict[str, Any] = {
+            "contents": contents,
+            "generationConfig": {"temperature": 0.0},
+        }
+        if system_parts:
+            payload["systemInstruction"] = {"parts": [{"text": "\n\n".join(system_parts)}]}
+
+        data = self._post_json(url, payload, headers={"X-goog-api-key": self.api_key})
+        try:
+            parts = data["candidates"][0]["content"]["parts"]
+            return "".join(str(part.get("text", "")) for part in parts).strip()
+        except (KeyError, IndexError, TypeError) as exc:
+            raise RuntimeError(f"Unexpected Gemini response format: {exc}") from exc
+
+    def _call_openai_compatible(self, messages: List[Dict[str, str]]) -> str:
+        """Invoke OpenAI SDK or fallback to OpenAI-compatible HTTP chat completions."""
         try:
             from openai import OpenAI  # type: ignore
 
@@ -128,24 +181,27 @@ class GroundedRAGGenerator:
             return (completion.choices[0].message.content or "").strip()
         except ImportError:
             url = f"{self.base_url.rstrip('/')}/chat/completions"
-            payload = json.dumps(
-                {"model": self.model, "messages": messages, "temperature": 0.0}
-            ).encode("utf-8")
-            req = urllib.request.Request(
+            data = self._post_json(
                 url,
-                data=payload,
-                headers={
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {self.api_key}",
-                },
-                method="POST",
+                {"model": self.model, "messages": messages, "temperature": 0.0},
+                headers={"Authorization": f"Bearer {self.api_key}"},
             )
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
                 return str(data["choices"][0]["message"]["content"]).strip()
-            except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError) as exc:
-                raise RuntimeError(f"OpenAI-compatible request failed: {exc}") from exc
+            except (KeyError, IndexError, TypeError) as exc:
+                raise RuntimeError(f"Unexpected OpenAI-compatible response format: {exc}") from exc
+
+    def call_llm(self, messages: List[Dict[str, str]]) -> str:
+        """Invoke an injected LLM callable, Gemini REST API, or OpenAI-compatible API."""
+        if self.llm_callable is not None:
+            return self.llm_callable(messages).strip()
+
+        if not self.api_key:
+            raise RuntimeError("No LLM API key configured.")
+
+        if self.resolved_provider == "gemini":
+            return self._call_gemini(messages)
+        return self._call_openai_compatible(messages)
 
     @staticmethod
     def _tokenize(text: str) -> Set[str]:

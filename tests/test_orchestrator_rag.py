@@ -98,7 +98,7 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
         retriever = MockPaperRetriever()
         orchestrator = ConversationOrchestrator(
             retriever=retriever,
-            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25),
+            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25, api_key=""),
         )
 
         response = orchestrator.handle_turn(
@@ -116,7 +116,7 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
         retriever = MockPaperRetriever()
         orchestrator = ConversationOrchestrator(
             retriever=retriever,
-            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25),
+            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25, api_key=""),
         )
 
         first = orchestrator.handle_turn(
@@ -138,7 +138,7 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
         retriever = MockPaperRetriever()
         orchestrator = ConversationOrchestrator(
             retriever=retriever,
-            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25),
+            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25, api_key=""),
         )
 
         cross = orchestrator.handle_turn(
@@ -195,7 +195,7 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
         retriever = MockPaperRetriever()
         orchestrator = ConversationOrchestrator(
             retriever=retriever,
-            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25),
+            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25, api_key=""),
         )
 
         response = orchestrator.handle_turn("What does the corpus say about quantum error correction?")
@@ -206,7 +206,10 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
 
     def test_neg2_empty_input_and_missing_index_graceful_handling(self) -> None:
         retriever = MockPaperRetriever()
-        orchestrator = ConversationOrchestrator(retriever=retriever)
+        orchestrator = ConversationOrchestrator(
+            retriever=retriever,
+            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25, api_key=""),
+        )
 
         empty_resp = orchestrator.handle_turn("   ")
         self.assertTrue(empty_resp.abstained)
@@ -215,7 +218,8 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
         self.assertEqual(retriever.queries_seen, [])
 
         missing_index_orchestrator = ConversationOrchestrator(
-            retriever=MockPaperRetriever(fail_with=FileNotFoundError("data/index/faiss.index missing"))
+            retriever=MockPaperRetriever(fail_with=FileNotFoundError("data/index/faiss.index missing")),
+            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25, api_key=""),
         )
         missing_resp = missing_index_orchestrator.handle_turn("Explain Paper01")
         self.assertTrue(missing_resp.abstained)
@@ -244,12 +248,58 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
     def test_history_window_bounded_to_max_turns(self) -> None:
         orchestrator = ConversationOrchestrator(
             retriever=MockPaperRetriever(),
+            rag_generator=GroundedRAGGenerator(similarity_threshold=0.25, api_key=""),
             max_history_turns=2,
         )
         for idx in range(4):
             orchestrator.handle_turn(f"Question {idx} about Paper01")
         self.assertEqual(len(orchestrator.history), 4)
         self.assertEqual(orchestrator.history[0].content, "Question 2 about Paper01")
+
+    def test_gemini_rest_provider_payload_and_response(self) -> None:
+        generator = GroundedRAGGenerator(
+            similarity_threshold=0.25,
+            api_key="test-gemini-key",
+            base_url="https://generativelanguage.googleapis.com/v1beta",
+            model="gemini-flash-latest",
+            provider="auto",
+        )
+        self.assertEqual(generator.resolved_provider, "gemini")
+
+        captured = {}
+
+        def fake_post_json(url, payload, headers):
+            captured["url"] = url
+            captured["payload"] = payload
+            captured["headers"] = headers
+            return {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {"text": "Paper01 uses BART-large with DPR [Paper01, Page 2, Chunk 3]."}
+                            ]
+                        }
+                    }
+                ]
+            }
+
+        with patch.object(generator, "_post_json", side_effect=fake_post_json):
+            orchestrator = ConversationOrchestrator(
+                retriever=MockPaperRetriever(),
+                rag_generator=generator,
+            )
+            response = orchestrator.handle_turn("What retriever does Paper01 use?")
+
+        self.assertTrue(response.used_llm)
+        self.assertFalse(response.abstained)
+        self.assertEqual(
+            captured["url"],
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        )
+        self.assertEqual(captured["headers"], {"X-goog-api-key": "test-gemini-key"})
+        self.assertIn("systemInstruction", captured["payload"])
+        self.assertEqual(response.citations, ["[Paper01, Page 2, Chunk 3]"])
 
 
 if __name__ == "__main__":
