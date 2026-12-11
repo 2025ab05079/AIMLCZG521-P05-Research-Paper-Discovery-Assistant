@@ -136,6 +136,10 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
         self.assertIn("[Paper01, Page 5, Chunk 1]", second.citations)
         self.assertEqual(len(orchestrator.history), 4)
 
+        third = orchestrator.handle_turn("Quote the exact passage supporting that score.")
+        self.assertEqual(third.rewritten_query.count("(Context:"), 1)
+        self.assertIn("Paper01", third.rewritten_query)
+
     def test_uc3_and_uc4_cross_paper_and_verbatim_quote(self) -> None:
         retriever = MockPaperRetriever()
         orchestrator = ConversationOrchestrator(
