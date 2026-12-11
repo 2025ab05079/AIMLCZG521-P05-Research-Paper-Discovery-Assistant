@@ -1,0 +1,18 @@
+# python -m unittest tests.test_e2e_negative -v  (2026-12-11 11:27)
+test_neg1_out_of_corpus_query_abstains_with_refusal (tests.test_e2e_negative.TestNeg1OutOfCorpusAbstention.test_neg1_out_of_corpus_query_abstains_with_refusal) ... ok
+ok
+test_neg2_empty_and_whitespace_queries_are_rejected_before_retrieval (tests.test_e2e_negative.TestNeg2EmptyInputAndMissingIndex.test_neg2_empty_and_whitespace_queries_are_rejected_before_retrieval) ... ok
+test_neg2_missing_faiss_index_returns_friendly_message (tests.test_e2e_negative.TestNeg2EmptyInputAndMissingIndex.test_neg2_missing_faiss_index_returns_friendly_message) ... ok
+test_neg2_overlong_query_is_rejected (tests.test_e2e_negative.TestNeg2EmptyInputAndMissingIndex.test_neg2_overlong_query_is_rejected) ... ok
+ok
+test_rejected_input_is_recorded_without_crashing (tests.test_e2e_negative.TestSessionState.test_rejected_input_is_recorded_without_crashing) ... ok
+test_reset_clears_messages_and_orchestrator_history_but_keeps_the_retriever (tests.test_e2e_negative.TestSessionState.test_reset_clears_messages_and_orchestrator_history_but_keeps_the_retriever) ... ok
+test_state_is_created_once_and_reused_across_reruns (tests.test_e2e_negative.TestSessionState.test_state_is_created_once_and_reused_across_reruns) ... ok
+test_submit_records_both_messages_and_follow_ups_use_history (tests.test_e2e_negative.TestSessionState.test_submit_records_both_messages_and_follow_ups_use_history) ... ok
+test_uc5_topic_discovery_spans_multiple_papers_with_verified_citations (tests.test_e2e_negative.TestUC5CorpusWideTopicDiscovery.test_uc5_topic_discovery_spans_multiple_papers_with_verified_citations) ... ok
+ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.748s
+
+OK

@@ -1,0 +1,38 @@
+NEG-2 empty input and missing index
+Member 4 (2025AA05919) evidence | embedder: offline hashed bag-of-words embedder over the small synthetic test corpus (NOT all-MiniLM-L6-v2, NOT the PDFs) | answer mode: offline extractive
+==============================================================================
+[empty / whitespace input]
+USER: ''
+ASSISTANT: Please enter a non-empty research question.
+
+abstained=True  error=INVALID_INPUT  used_llm=False
+rewritten_query=''
+citations=[]
+retrieved_chunks (0):
+
+[empty / whitespace input]
+USER: '   \t\n'
+ASSISTANT: Please enter a non-empty research question.
+
+abstained=True  error=INVALID_INPUT  used_llm=False
+rewritten_query=''
+citations=[]
+retrieved_chunks (0):
+
+[empty / whitespace input]
+USER: None
+ASSISTANT: Please enter a non-empty research question.
+
+abstained=True  error=INVALID_INPUT  used_llm=False
+rewritten_query=''
+citations=[]
+retrieved_chunks (0):
+
+[missing FAISS index]
+USER: 'What is RAG?'
+ASSISTANT: The paper index could not be found. Please run document ingestion and build the FAISS index first. (/var/folders/r7/63l1xgyd14177ljkgwgkbdb00000gp/T/tmp2nmfs0j_/faiss.index missing)
+
+abstained=True  error=INDEX_NOT_FOUND  used_llm=False
+rewritten_query='What is RAG?'
+citations=[]
+retrieved_chunks (0):
