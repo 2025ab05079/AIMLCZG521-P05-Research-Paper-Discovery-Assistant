@@ -1,0 +1,14 @@
+NEG-1 out-of-corpus refusal
+Member 4 (2025AA05919) evidence | embedder: offline hashed bag-of-words embedder over the small synthetic test corpus (NOT all-MiniLM-L6-v2, NOT the PDFs) | answer mode: offline extractive
+==============================================================================
+USER: 'What does the corpus say about quantum error correction?'
+ASSISTANT: Insufficient evidence in the indexed corpus to answer this question reliably (no retrieved passages met the similarity threshold).
+
+abstained=True  error=None  used_llm=False
+rewritten_query='What does the corpus say about quantum error correction?'
+citations=[]
+retrieved_chunks (4):
+  - [Paper02, Page 6, Chunk 4] score=0.000  Retrieval accuracy on Natural Questions open-domain question answering improves over the BM25 baseline....
+  - [Paper02, Page 3, Chunk 2] score=0.000  DPR encodes passages with a BERT dual encoder and indexes them for dense retrieval....
+  - [Paper01, Page 5, Chunk 1] score=0.000  RAG-Sequence evaluation reaches 44.5 exact match on Natural Questions open-domain question answering....
+  - [Paper01, Page 2, Chunk 3] score=0.000  RAG combines a BART-large generator with a DPR dense passage retriever over a Wikipedia index....

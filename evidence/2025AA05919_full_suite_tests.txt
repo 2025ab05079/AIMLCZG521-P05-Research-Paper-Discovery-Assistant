@@ -1,0 +1,64 @@
+# python -m unittest discover -s tests -v  (2026-12-11 11:27)
+test_neg1_out_of_corpus_query_abstains_with_refusal (test_e2e_negative.TestNeg1OutOfCorpusAbstention.test_neg1_out_of_corpus_query_abstains_with_refusal) ... ok
+ok
+test_neg2_empty_and_whitespace_queries_are_rejected_before_retrieval (test_e2e_negative.TestNeg2EmptyInputAndMissingIndex.test_neg2_empty_and_whitespace_queries_are_rejected_before_retrieval) ... ok
+test_neg2_missing_faiss_index_returns_friendly_message (test_e2e_negative.TestNeg2EmptyInputAndMissingIndex.test_neg2_missing_faiss_index_returns_friendly_message) ... ok
+test_neg2_overlong_query_is_rejected (test_e2e_negative.TestNeg2EmptyInputAndMissingIndex.test_neg2_overlong_query_is_rejected) ... ok
+ok
+test_rejected_input_is_recorded_without_crashing (test_e2e_negative.TestSessionState.test_rejected_input_is_recorded_without_crashing) ... ok
+test_reset_clears_messages_and_orchestrator_history_but_keeps_the_retriever (test_e2e_negative.TestSessionState.test_reset_clears_messages_and_orchestrator_history_but_keeps_the_retriever) ... ok
+test_state_is_created_once_and_reused_across_reruns (test_e2e_negative.TestSessionState.test_state_is_created_once_and_reused_across_reruns) ... ok
+test_submit_records_both_messages_and_follow_ups_use_history (test_e2e_negative.TestSessionState.test_submit_records_both_messages_and_follow_ups_use_history) ... ok
+test_uc5_topic_discovery_spans_multiple_papers_with_verified_citations (test_e2e_negative.TestUC5CorpusWideTopicDiscovery.test_uc5_topic_discovery_spans_multiple_papers_with_verified_citations) ... ok
+ok
+test_empty_whitespace_and_long_token (test_ingestion.TestChunking.test_empty_whitespace_and_long_token) ... ok
+test_invalid_parameters (test_ingestion.TestChunking.test_invalid_parameters) ... ok
+test_overlap_and_size (test_ingestion.TestChunking.test_overlap_and_size) ... ok
+test_empty_missing_and_invalid_pdf (test_ingestion.TestPDFIngestion.test_empty_missing_and_invalid_pdf) ... ok
+test_page_metadata_and_no_cross_page_chunk (test_ingestion.TestPDFIngestion.test_page_metadata_and_no_cross_page_chunk) ... ok
+test_citation_records_match_pdf_pages (test_ingestion.TestRealCorpus.test_citation_records_match_pdf_pages) ... ok
+test_uc1_ingestion_supports_generator_and_retriever_lookup (test_ingestion.TestRealCorpus.test_uc1_ingestion_supports_generator_and_retriever_lookup) ... ok
+test_uc2_ingestion_supports_natural_questions_followup (test_ingestion.TestRealCorpus.test_uc2_ingestion_supports_natural_questions_followup) ... ok
+test_blank_env_vars_use_safe_defaults (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_blank_env_vars_use_safe_defaults) ... ok
+test_citation_validator_strips_hallucinated_tags_and_falls_back (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_citation_validator_strips_hallucinated_tags_and_falls_back) ... ok
+test_gemini_rest_provider_payload_and_response (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_gemini_rest_provider_payload_and_response) ... ok
+test_history_window_bounded_to_max_turns (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_history_window_bounded_to_max_turns) ... ok
+test_llm_valid_citations_preserved (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_llm_valid_citations_preserved) ... ok
+test_neg1_out_of_corpus_low_similarity_abstention (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_neg1_out_of_corpus_low_similarity_abstention) ... ok
+test_neg2_empty_input_and_missing_index_graceful_handling (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_neg2_empty_input_and_missing_index_graceful_handling) ... ok
+test_uc1_single_paper_grounded_citations_offline (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_uc1_single_paper_grounded_citations_offline) ... ok
+test_uc2_multiturn_followup_coreference_resolution (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_uc2_multiturn_followup_coreference_resolution) ... ok
+test_uc3_and_uc4_cross_paper_and_verbatim_quote (test_orchestrator_rag.TestOrchestratorAndGroundedRAG.test_uc3_and_uc4_cross_paper_and_verbatim_quote) ... ok
+test_blank_env_values_fall_back_to_defaults (test_retrieval.TestConfigAndCorpusContract.test_blank_env_values_fall_back_to_defaults) ... ok
+test_member2_ingestion_output_indexes_cleanly (test_retrieval.TestConfigAndCorpusContract.test_member2_ingestion_output_indexes_cleanly)
+Contract check: Member 2's real corpus chunks build a valid index. ... ok
+test_build_index_counts_and_dimension (test_retrieval.TestIndexBuilding.test_build_index_counts_and_dimension) ... ok
+test_chunk_missing_field_rejected (test_retrieval.TestIndexBuilding.test_chunk_missing_field_rejected) ... ok
+test_duplicate_citation_key_rejected (test_retrieval.TestIndexBuilding.test_duplicate_citation_key_rejected) ... ok
+test_empty_chunk_list_rejected (test_retrieval.TestIndexBuilding.test_empty_chunk_list_rejected) ... ok
+test_empty_text_rejected (test_retrieval.TestIndexBuilding.test_empty_text_rejected) ... ok
+test_l2_normalize_unit_norm_and_zero_safe (test_retrieval.TestIndexBuilding.test_l2_normalize_unit_norm_and_zero_safe) ... ok
+test_grounded_answer_cites_retrieved_chunk (test_retrieval.TestOrchestratorIntegration.test_grounded_answer_cites_retrieved_chunk) ... ok
+test_missing_index_surfaces_index_not_found (test_retrieval.TestOrchestratorIntegration.test_missing_index_surfaces_index_not_found) ... ok
+test_out_of_corpus_query_abstains (test_retrieval.TestOrchestratorIntegration.test_out_of_corpus_query_abstains) ... ok
+test_missing_index_raises_file_not_found (test_retrieval.TestPersistence.test_missing_index_raises_file_not_found) ... ok
+test_model_mismatch_on_load_is_reported (test_retrieval.TestPersistence.test_model_mismatch_on_load_is_reported) ... ok
+test_save_and_load_roundtrip_gives_identical_results (test_retrieval.TestPersistence.test_save_and_load_roundtrip_gives_identical_results) ... ok
+test_search_lazily_loads_persisted_index (test_retrieval.TestPersistence.test_search_lazily_loads_persisted_index) ... ok
+test_dimension_is_384 (test_retrieval.TestRealMiniLMEmbeddings.test_dimension_is_384) ... skipped 'Set RUN_REAL_EMBEDDING_TESTS=1 to run with the real all-MiniLM-L6-v2 model (downloads ~90 MB once).'
+test_out_of_corpus_below_threshold (test_retrieval.TestRealMiniLMEmbeddings.test_out_of_corpus_below_threshold) ... skipped 'Set RUN_REAL_EMBEDDING_TESTS=1 to run with the real all-MiniLM-L6-v2 model (downloads ~90 MB once).'
+test_semantic_match_without_word_overlap (test_retrieval.TestRealMiniLMEmbeddings.test_semantic_match_without_word_overlap) ... skipped 'Set RUN_REAL_EMBEDDING_TESTS=1 to run with the real all-MiniLM-L6-v2 model (downloads ~90 MB once).'
+test_empty_query_and_non_positive_top_k_return_empty (test_retrieval.TestSemanticSearch.test_empty_query_and_non_positive_top_k_return_empty) ... ok
+test_neg1_out_of_corpus_query_scores_below_threshold (test_retrieval.TestSemanticSearch.test_neg1_out_of_corpus_query_scores_below_threshold) ... ok
+test_results_follow_schema_and_descending_scores (test_retrieval.TestSemanticSearch.test_results_follow_schema_and_descending_scores) ... ok
+test_satisfies_retriever_protocol (test_retrieval.TestSemanticSearch.test_satisfies_retriever_protocol) ... ok
+test_top_k_larger_than_corpus_is_capped (test_retrieval.TestSemanticSearch.test_top_k_larger_than_corpus_is_capped) ... ok
+test_uc1_single_paper_lookup_top_hit (test_retrieval.TestSemanticSearch.test_uc1_single_paper_lookup_top_hit) ... ok
+test_uc3_cross_paper_retrieval_spans_multiple_documents (test_retrieval.TestSemanticSearch.test_uc3_cross_paper_retrieval_spans_multiple_documents) ... ok
+test_uc4_exact_passage_returns_verbatim_text_and_metadata (test_retrieval.TestSemanticSearch.test_uc4_exact_passage_returns_verbatim_text_and_metadata) ... ok
+test_uc5_topic_discovery_finds_evaluation_paper (test_retrieval.TestSemanticSearch.test_uc5_topic_discovery_finds_evaluation_paper) ... ok
+
+----------------------------------------------------------------------
+Ran 57 tests in 5.146s
+
+OK (skipped=3)

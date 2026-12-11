@@ -1,0 +1,27 @@
+UC5 corpus-wide topic discovery (multi-turn)
+Member 4 (2025AA05919) evidence | embedder: offline hashed bag-of-words embedder over the small synthetic test corpus (NOT all-MiniLM-L6-v2, NOT the PDFs) | answer mode: offline extractive
+==============================================================================
+USER: 'Which papers in the corpus evaluate retrieval for open-domain question answering?'
+ASSISTANT: Based on the indexed research papers:
+- Retrieval accuracy on Natural Questions open-domain question answering improves over the BM25 baseline. [Paper02, Page 6, Chunk 4]
+- RAG-Sequence evaluation reaches 44.5 exact match on Natural Questions open-domain question answering. [Paper01, Page 5, Chunk 1]
+
+abstained=False  error=None  used_llm=False
+rewritten_query='Which papers in the corpus evaluate retrieval for open-domain question answering?'
+citations=['[Paper02, Page 6, Chunk 4]', '[Paper01, Page 5, Chunk 1]']
+retrieved_chunks (2):
+  - [Paper02, Page 6, Chunk 4] score=0.589  Retrieval accuracy on Natural Questions open-domain question answering improves over the BM25 baseline....
+  - [Paper01, Page 5, Chunk 1] score=0.453  RAG-Sequence evaluation reaches 44.5 exact match on Natural Questions open-domain question answering....
+
+USER: 'What exact match score did they achieve on Natural Questions?'
+ASSISTANT: Based on the indexed research papers:
+- RAG-Sequence evaluation reaches 44.5 exact match on Natural Questions open-domain question answering. [Paper01, Page 5, Chunk 1]
+- Retrieval accuracy on Natural Questions open-domain question answering improves over the BM25 baseline. [Paper02, Page 6, Chunk 4]
+
+abstained=False  error=None  used_llm=False
+rewritten_query='What exact match score did they achieve on Natural Questions? (Context: Which papers in the corpus evaluate retrieval for open-domain question answering?)'
+citations=['[Paper01, Page 5, Chunk 1]', '[Paper02, Page 6, Chunk 4]']
+retrieved_chunks (2):
+  - [Paper01, Page 5, Chunk 1] score=0.615  RAG-Sequence evaluation reaches 44.5 exact match on Natural Questions open-domain question answering....
+  - [Paper02, Page 6, Chunk 4] score=0.560  Retrieval accuracy on Natural Questions open-domain question answering improves over the BM25 baseline....
+
