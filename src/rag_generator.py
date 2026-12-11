@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
@@ -43,6 +44,7 @@ class GroundedRAGGenerator:
         provider: Optional[str] = None,
         llm_callable: Optional[LLMCallable] = None,
         timeout_seconds: float = 20.0,
+        max_retries: int = 1,
     ) -> None:
         load_project_env()
         self.similarity_threshold = float(
@@ -58,6 +60,7 @@ class GroundedRAGGenerator:
         self.provider = (provider if provider is not None else get_env_str("LLM_PROVIDER", "auto")).lower()
         self.llm_callable = llm_callable
         self.timeout_seconds = timeout_seconds
+        self.max_retries = max(0, int(max_retries))
 
     @property
     def resolved_provider(self) -> str:
@@ -123,18 +126,32 @@ class GroundedRAGGenerator:
         return cleaned, valid_citations, invalid_citations
 
     def _post_json(self, url: str, payload: Dict[str, Any], headers: Dict[str, str]) -> Dict[str, Any]:
-        """POST JSON payload and return parsed JSON response."""
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", **headers},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
-                return dict(json.loads(resp.read().decode("utf-8")))
-        except (urllib.error.URLError, json.JSONDecodeError) as exc:
-            raise RuntimeError(f"LLM HTTP request failed: {exc}") from exc
+        """POST JSON payload and return parsed JSON response (retries once on 429/503/timeout)."""
+        encoded = json.dumps(payload).encode("utf-8")
+        last_exc: Optional[Exception] = None
+        for attempt in range(self.max_retries + 1):
+            req = urllib.request.Request(
+                url,
+                data=encoded,
+                headers={"Content-Type": "application/json", **headers},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
+                    return dict(json.loads(resp.read().decode("utf-8")))
+            except urllib.error.HTTPError as exc:
+                last_exc = exc
+                if exc.code in {429, 503} and attempt < self.max_retries:
+                    time.sleep(1.0)
+                    continue
+                raise RuntimeError(f"LLM HTTP request failed: {exc}") from exc
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                last_exc = exc
+                if attempt < self.max_retries and not isinstance(exc, json.JSONDecodeError):
+                    time.sleep(1.0)
+                    continue
+                raise RuntimeError(f"LLM HTTP request failed: {exc}") from exc
+        raise RuntimeError(f"LLM HTTP request failed: {last_exc}")
 
     def _call_gemini(self, messages: List[Dict[str, str]]) -> str:
         """Invoke Google Gemini generateContent REST API using X-goog-api-key."""

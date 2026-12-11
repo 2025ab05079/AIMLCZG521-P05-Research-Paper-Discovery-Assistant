@@ -73,12 +73,13 @@ class ConversationOrchestrator:
 
     def _deterministic_rewrite(self, user_query: str) -> str:
         """Resolve follow-up pronouns/references deterministically using prior turns."""
-        recent_user_turns = [t.rewritten_query or t.content for t in self.history if t.role == "user"]
-        if not recent_user_turns:
+        raw_user_turns = [t.content for t in self.history if t.role == "user"]
+        if not raw_user_turns:
             return user_query
 
-        prior_context = recent_user_turns[-1]
-        paper_ids = _PAPER_ID_PATTERN.findall(" ".join(recent_user_turns))
+        prior_context = raw_user_turns[-1]
+        all_user_context = [t.rewritten_query or t.content for t in self.history if t.role == "user"]
+        paper_ids = _PAPER_ID_PATTERN.findall(" ".join(all_user_context))
         doc_hint = paper_ids[-1] if paper_ids else ""
 
         if doc_hint and doc_hint.lower() not in user_query.lower():

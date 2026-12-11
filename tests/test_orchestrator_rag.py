@@ -5,9 +5,11 @@ Owned by Rajat Ravindra Koorse (2025AB05079).
 
 from __future__ import annotations
 
+import io
 import os
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
 from typing import List
 from unittest.mock import patch
@@ -133,6 +135,10 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
         self.assertIn("44.5", second.answer)
         self.assertIn("[Paper01, Page 5, Chunk 1]", second.citations)
         self.assertEqual(len(orchestrator.history), 4)
+
+        third = orchestrator.handle_turn("Quote the exact passage supporting that score.")
+        self.assertEqual(third.rewritten_query.count("(Context:"), 1)
+        self.assertIn("Paper01", third.rewritten_query)
 
     def test_uc3_and_uc4_cross_paper_and_verbatim_quote(self) -> None:
         retriever = MockPaperRetriever()
@@ -300,6 +306,38 @@ class TestOrchestratorAndGroundedRAG(unittest.TestCase):
         self.assertEqual(captured["headers"], {"X-goog-api-key": "test-gemini-key"})
         self.assertIn("systemInstruction", captured["payload"])
         self.assertEqual(response.citations, ["[Paper01, Page 2, Chunk 3]"])
+
+    def test_post_json_retries_once_on_transient_503(self) -> None:
+        generator = GroundedRAGGenerator(api_key="test-key", max_retries=1)
+        calls = {"count": 0}
+
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"ok": true}'
+
+        def fake_urlopen(_req, timeout=20.0):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise urllib.error.HTTPError(
+                    url="https://example.com",
+                    code=503,
+                    msg="Service Unavailable",
+                    hdrs=None,
+                    fp=io.BytesIO(b""),
+                )
+            return FakeResponse()
+
+        with patch("time.sleep", return_value=None), patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            result = generator._post_json("https://example.com", {"a": 1}, {})
+
+        self.assertEqual(result, {"ok": True})
+        self.assertEqual(calls["count"], 2)
 
 
 if __name__ == "__main__":
