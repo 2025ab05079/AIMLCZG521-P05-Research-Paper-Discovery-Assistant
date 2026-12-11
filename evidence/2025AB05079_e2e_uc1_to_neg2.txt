@@ -1,0 +1,72 @@
+Python: 3.10.11
+PyMuPDF: 1.28.2 | FAISS: 1.16.1 | sentence-transformers: 6.3.0 | Streamlit: 1.65.0
+FAISS index loaded: 1866 chunks, dim=384, model=sentence-transformers/all-MiniLM-L6-v2
+
+=== TC-01 / UC1 (Single-paper factual lookup) (1458.6 ms) ===
+Input: 'What generator and retriever components are used in Paper01?'
+Rewritten Query: 'What generator and retriever components are used in Paper01?'
+Status: abstained=False | error=None | top_score=0.4691
+Citations: ['[Paper01, Page 3, Chunk 10]', '[Paper01, Page 3, Chunk 5]', '[Paper06, Page 3, Chunk 5]']
+Answer:
+Based on the indexed research papers:
+- train the retriever and generator components without any direct supervision on what document should be retrieved. [Paper01, Page 3, Chunk 10]
+- and then the generator produces a distribution for the next output token for each document, before marginalizing, and repeating the process with the following output token, Formally, we deﬁne: pRAG-Token(y|x) ≈ N Y i X z∈top-k(p(·|x)) pη(z|x)pθ(yi|x, z, y1:i−1) Finally, we note that RAG can be used for sequence classiﬁcation tasks by considering the target class as a target sequence of length one, in which case RAG-Sequence and RAG-Token are equivalent. [Paper01, Page 3, Chunk 5]
+- fine-tuning the generator to bet- ter utilize retriever context (Liu et al., 2024b; Luo et al., 2023; Zhang et al., 2024b), ensuring faith- ful and robust generated content. [Paper06, Page 3, Chunk 5]
+
+=== TC-02 / UC2 (Multi-turn follow-up after UC1) (14.5 ms) ===
+Input: 'What exact match score did they achieve on Natural Questions?'
+Rewritten Query: 'What exact match score did they achieve on Natural Questions? (Context: Paper01; prior question: What generator and retriever components are used in Paper01?)'
+Status: abstained=False | error=None | top_score=0.6251
+Citations: ['[Paper02, Page 13, Chunk 7]', '[Paper02, Page 4, Chunk 11]', '[Paper06, Page 6, Chunk 10]']
+Answer:
+Based on the indexed research papers:
+- In terms of the end-to-end QA results, our joint-training scheme does not provide better results compared to the usual retriever/reader training pipeline, resulting in the same 39.8 exact match score on NQ dev as in our regular reader model training. [Paper02, Page 13, Chunk 7]
+- Table 1 shows the num- ber of questions in training/dev/test sets for all the datasets and the actual questions used for training the retriever. [Paper02, Page 4, Chunk 11]
+- Specifically, we adopted a more lenient approach to the Exact Match (EM) score, which evaluates the [Paper06, Page 6, Chunk 10]
+
+=== TC-04 / UC4 (Verbatim quote follow-up after UC2) (13.1 ms) ===
+Input: 'Quote the exact passage and page supporting that Natural Questions score.'
+Rewritten Query: 'Quote the exact passage and page supporting that Natural Questions score. (Context: Paper01; prior question: What exact match score did they achieve on Natural Questions?)'
+Status: abstained=False | error=None | top_score=0.5758
+Citations: ['[Paper02, Page 4, Chunk 4]']
+Answer:
+Verbatim passage from "Dense Passage Retrieval for Open-Domain Question Answering" [Paper02, Page 4, Chunk 4]:
+> "title of the Wikipedia article where the passage is from, along with an [SEP] token. 4.2 Question Answering Datasets We use the same ﬁve QA datasets and train- ing/dev/testing splitting method as in previous work (Lee et al., 2019). Below we brieﬂy describe each dataset and refer readers to their paper for the details of data preparation. Natural Questions (NQ) (Kwiatkowski et al., 2019) was designed for end-to-end question an- swering."
+
+=== TC-03 / UC3 (Cross-paper synthesis) (14.9 ms) ===
+Input: 'Compare dense passage retrieval and sentence embeddings across the indexed papers.'
+Rewritten Query: 'Compare dense passage retrieval and sentence embeddings across the indexed papers.'
+Status: abstained=False | error=None | top_score=0.7127
+Citations: ['[Paper10, Page 2, Chunk 8]', '[Paper11, Page 16, Chunk 6]', '[Paper11, Page 10, Chunk 6]']
+Answer:
+Based on the indexed research papers:
+- al., 2020) pro- posed a dense passage retrieval for a semantic re- triever system. [Paper10, Page 2, Chunk 8]
+- The overall indexing cost is proportional to O(DMp2), similar in magnitude to the cost for encoding the corpus in dense retrieval, differing only by a con- stant factor. [Paper11, Page 16, Chunk 6]
+- Colbert: Ef- ﬁcient and effective passage search via contextual- ized late interaction over bert. [Paper11, Page 10, Chunk 6]
+
+=== TC-05 / UC5 (Corpus-wide topic discovery) (14.4 ms) ===
+Input: 'Which indexed papers discuss evaluation metrics or open-domain QA benchmarks?'
+Rewritten Query: 'Which indexed papers discuss evaluation metrics or open-domain QA benchmarks?'
+Status: abstained=False | error=None | top_score=0.5303
+Citations: ['[Paper08, Page 6, Chunk 9]', '[Paper04, Page 6, Chunk 11]', '[Paper07, Page 5, Chunk 8]']
+Answer:
+Based on the indexed research papers:
+- Exact match (EM) (Lee et al., 2019) and F1 are widely adopted for open-domain QA evaluation. [Paper08, Page 6, Chunk 9]
+- Open-domain summarization The goal of open- domain summarization is to generate a comprehen- sive summary about a topic by gathering informa- tion from open web (Giorgi et al., 2022). [Paper04, Page 6, Chunk 11]
+- DuReader is a multiple documents QA version built by Bai et al. [Paper07, Page 5, Chunk 8]
+
+=== TC-06 / NEG-1 (Out-of-corpus refusal) (13.1 ms) ===
+Input: 'What does the corpus say about quantum error correction?'
+Rewritten Query: 'What does the corpus say about quantum error correction?'
+Status: abstained=True | error=None | top_score=0.3913
+Citations: []
+Answer:
+Insufficient evidence in the indexed corpus to answer this question reliably (no retrieved passages met the similarity threshold).
+
+=== TC-07 / NEG-2 (Empty/whitespace guardrail) (0.0 ms) ===
+Input: '   '
+Rewritten Query: ''
+Status: abstained=True | error=INVALID_INPUT | top_score=0.0000
+Citations: []
+Answer:
+Please enter a non-empty research question.
