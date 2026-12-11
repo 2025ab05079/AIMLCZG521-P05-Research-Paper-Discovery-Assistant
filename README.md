@@ -52,7 +52,10 @@ python -m venv .venv
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Configure environment variables (optional for offline mode)
+# 4. Download Paper01.pdf (SHA-256 verified) to complete the 11-PDF corpus
+python data/corpus/download_corpus.py
+
+# 5. Configure environment variables (optional for offline mode)
 copy .env.example .env
 ```
 
@@ -61,14 +64,17 @@ copy .env.example .env
 ## 5. Run Commands
 
 ```bash
-# Run Rajat's Orchestrator & Grounded RAG unit/integration tests
+# Build the FAISS vector index (1,866 chunks from 11 PDFs -> data/index/)
+python -m src.retriever build
+
+# Run offline & UI test suite
 python -m unittest discover -s tests -v
 
-# Run full test suite (after Lakshay & Nashrah add retrieval and E2E tests)
-python -m unittest discover -s tests -v
+# Run full suite including real all-MiniLM-L6-v2 embedding tests
+RUN_REAL_EMBEDDING_TESTS=1 python -m unittest discover -s tests -v
 
-# Launch the Streamlit UI (once Nashrah implements app.py)
-streamlit run app.py
+# Launch the Streamlit UI
+python -m streamlit run app.py
 ```
 
 ---
@@ -80,7 +86,7 @@ streamlit run app.py
   - *Expected Output:* Grounded summary with inline `[Paper01, Page 2, Chunk 3]` citation(s) and `abstained=False`.
   - *Turn 2 Input:* `"What exact match score did they achieve on Natural Questions?"`
   - *Expected Output:* Orchestrator resolves `"they"` using Turn 1 context, retrieves results chunks, and cites `[Paper01, Page 5, Chunk 1]`.
-- **Out-of-corpus query (similarity `< 0.25`):**
+- **Out-of-corpus query (similarity `< 0.42` in `.env`):**
   - *Input:* `"What does the corpus say about quantum error correction?"`
   - *Expected Output:* Explicit refusal (`"Insufficient evidence in the indexed corpus..."`) with `abstained=True` and `citations=[]`.
 - **Empty / malformed input:**
@@ -91,10 +97,10 @@ streamlit run app.py
 
 ## 7. Tests
 
-- **Implemented (`tests/test_orchestrator_rag.py`):** 7 unit/integration tests covering `UC1` (single-paper grounded citations), `UC2` (multi-turn follow-up coreference rewrite), `UC3`/`UC4` (cross-paper synthesis & verbatim quotes), regex stripping of hallucinated citations, `NEG-1` (low-similarity abstention), and `NEG-2` (empty input & missing-index error handling).
-- **To be added by team members:**
-  - `tests/test_retrieval.py` (Lakshay Chaudhary — FAISS indexing & `UC3`/`UC4` retrieval verification)
-  - `tests/test_e2e_negative.py` (Nashrah Naseem — `UC5` & full E2E/negative suite)
+- **Orchestrator & Grounded RAG (`tests/test_orchestrator_rag.py` — Rajat Ravindra Koorse):** 11 unit/integration tests covering `UC1`–`UC4`, citation regex stripping, transient HTTP retry, `NEG-1`, `NEG-2`, blank `.env` defaults, and Gemini REST formatting.
+- **PDF Ingestion & Corpus (`tests/test_ingestion.py` — Karthikaa K):** 8 tests covering overlapping chunk boundaries, page metadata preservation, error handling, and real 11-PDF corpus verification (`1,866` chunks).
+- **Embeddings & FAISS Retrieval (`tests/test_retrieval.py` — Lakshay Chaudhary):** 27 tests (24 offline FAISS tests + 3 real `all-MiniLM-L6-v2` tests enabled with `RUN_REAL_EMBEDDING_TESTS=1`).
+- **UI, Session State & E2E/Negative (`tests/test_e2e_negative.py` — Nashrah Naseem):** 12 tests covering `UC5`, `NEG-1`, `NEG-2`, session state reuse/reset, and headless `app.py` execution via `AppTest`.
 
 ---
 
@@ -113,7 +119,7 @@ All shared data contracts (`ChunkRecord`, `RetrievedChunk`, `TurnRecord`, `RAGRe
 | Member | BITS ID | Owned Component | Owned Files |
 | :--- | :--- | :--- | :--- |
 | **Rajat Ravindra Koorse** (Coordinator) | `2025AB05079` | Orchestrator (`L1–L3`) & Grounded RAG (`L7–L8`) | `src/schemas.py`, `src/prompts.py`, `src/rag_generator.py`, `src/orchestrator.py`, `tests/test_orchestrator_rag.py`, `docs/` |
-| **Karthikaa K** | `2025AB05039` | PDF Ingestion & Chunking (`L6 Prep`) | `src/ingestion.py`, `data/corpus/` |
+| **Karthikaa K** | `2025AB05039` | PDF Ingestion & Chunking (`L6 Prep`) | `src/ingestion.py`, `src/chunker.py`, `data/corpus/`, `tests/test_ingestion.py` |
 | **Lakshay Chaudhary** | `2025AB05067` | Embeddings & FAISS Retriever (`L6`) | `src/retriever.py`, `tests/test_retrieval.py` |
 | **Nashrah Naseem** | `2025AA05919` | Streamlit UI, Session State & E2E/Negative Tests | `app.py`, `src/session_state.py`, `tests/test_e2e_negative.py`, `evidence/` |
 
